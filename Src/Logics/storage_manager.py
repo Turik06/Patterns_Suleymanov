@@ -10,6 +10,7 @@ from Src.Models.recipe_model import recipe_model
 from Src.Models.transaction_model import transaction_model
 from Src.Logics.storage_reposity import storage_repository
 from Src.Core.event_type import event_type
+from Src.Dtos.log_entry_dto import log_entry_dto
 from Src.Logics.observer import observer
 
 
@@ -152,7 +153,16 @@ class storage_manager(abstract_manager):
         self._storages[item.id] = item
         if self.__repository is not None:
             self.__repository.registry(item)
-        observer.create(event_type.storage_operation(), {"operation": "add_storage", "id": item.id, "name": getattr(item, "name", "")})
+        observer.create(
+            event_type.storage_operation(),
+            log_entry_dto(
+                event_type=event_type.storage_operation(),
+                action="add_storage",
+                entity_type="storage_model",
+                unique_code=item.id,
+                details={"name": getattr(item, "name", "")},
+            ),
+        )
         return True
 
     def add_range(self, item: range_model) -> bool:
@@ -200,7 +210,16 @@ class storage_manager(abstract_manager):
         self._transactions[item.id] = item
         if self.__repository is not None:
             self.__repository.registry(item)
-        observer.create(event_type.storage_operation(), {"operation": "add_transaction", "id": item.id, "value": item.value})
+        observer.create(
+            event_type.storage_operation(),
+            log_entry_dto(
+                event_type=event_type.storage_operation(),
+                action="add_transaction",
+                entity_type="transaction_model",
+                unique_code=item.id,
+                details={"value": item.value},
+            ),
+        )
         return True
 
     @property

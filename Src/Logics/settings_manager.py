@@ -12,6 +12,7 @@ from Src.Logics.convertor import convertor
 from Src.Logics.mapping_factory import mapping_factory
 from Src.Core.abstract_observabile import abstract_observabile
 from Src.Core.event_type import event_type
+from Src.Dtos.log_entry_dto import log_entry_dto
 from Src.Logics.observer import observer
 
 
@@ -56,13 +57,28 @@ class settings_manager(abstract_manager, abstract_observabile):
 
         try:
             with open(full_file_name, "r", encoding="utf-8") as file:
-                observer.create(event_type.load_settings())
+                observer.create(
+                    event_type.load_settings(),
+                    log_entry_dto(
+                        event_type=event_type.load_settings(),
+                        action="load_settings",
+                        entity_type="settings",
+                        details={"file": inner_file_name},
+                    ),
+                )
                 self.__data = json.load(file)
 
             self.is_loaded = self.build()
             if not self.is_loaded:
                 self._settings = self.__create_default_data()
-                observer.create(event_type.change_settings())
+                observer.create(
+                    event_type.change_settings(),
+                    log_entry_dto(
+                        event_type=event_type.change_settings(),
+                        action="create_default_settings",
+                        entity_type="settings",
+                    ),
+                )
 
         except operation_exception:
             raise

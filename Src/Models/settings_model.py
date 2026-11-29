@@ -5,6 +5,7 @@ from Src.Models.organization_model import organization_model
 from Src.Dtos.report_type_enum import report_type_enum
 from Src.Dtos.response_format_dto import response_format_dto
 from Src.Core.event_type import event_type
+from Src.Dtos.log_entry_dto import log_entry_dto
 from Src.Logics.observer import observer
 
 
@@ -33,7 +34,15 @@ class settings_model(abstract_model):
         validator.validate(value, organization_model)
         if self.__organization != value:
             self.__organization = value
-            observer.create(event_type.change_settings(), {"field": "organization", "value": getattr(value, "name", "")})
+            observer.create(
+                event_type.change_settings(),
+                log_entry_dto(
+                    event_type=event_type.change_settings(),
+                    action="change_setting",
+                    entity_type="settings_model",
+                    details={"field": "organization", "value": getattr(value, "name", "")},
+                ),
+            )
 
     @property
     def company(self) -> organization_model:
@@ -57,7 +66,15 @@ class settings_model(abstract_model):
         clean = value.strip()
         if self.__boss_name != clean:
             self.__boss_name = clean
-            observer.create(event_type.change_settings(), {"field": "boss_name", "value": clean})
+            observer.create(
+                event_type.change_settings(),
+                log_entry_dto(
+                    event_type=event_type.change_settings(),
+                    action="change_setting",
+                    entity_type="settings_model",
+                    details={"field": "boss_name", "value": clean},
+                ),
+            )
 
     @property
     def account_name(self) -> str:
@@ -71,7 +88,15 @@ class settings_model(abstract_model):
         clean = value.strip()
         if self.__account_name != clean:
             self.__account_name = clean
-            observer.create(event_type.change_settings(), {"field": "account_name", "value": clean})
+            observer.create(
+                event_type.change_settings(),
+                log_entry_dto(
+                    event_type=event_type.change_settings(),
+                    action="change_setting",
+                    entity_type="settings_model",
+                    details={"field": "account_name", "value": clean},
+                ),
+            )
 
     @property
     def is_first_start(self) -> bool:
@@ -84,7 +109,15 @@ class settings_model(abstract_model):
         validator.validate(value, bool)
         if self.__is_first_start != value:
             self.__is_first_start = value
-            observer.create(event_type.change_settings(), {"field": "is_first_start", "value": value})
+            observer.create(
+                event_type.change_settings(),
+                log_entry_dto(
+                    event_type=event_type.change_settings(),
+                    action="change_setting",
+                    entity_type="settings_model",
+                    details={"field": "is_first_start", "value": value},
+                ),
+            )
 
     @property
     def first_start(self) -> bool:
@@ -97,7 +130,15 @@ class settings_model(abstract_model):
         validator.validate(value, bool)
         if self.__is_first_start != value:
             self.__is_first_start = value
-            observer.create(event_type.change_settings(), {"field": "is_first_start", "value": value})
+            observer.create(
+                event_type.change_settings(),
+                log_entry_dto(
+                    event_type=event_type.change_settings(),
+                    action="change_setting",
+                    entity_type="settings_model",
+                    details={"field": "is_first_start", "value": value},
+                ),
+            )
 
     @property
     def response_format(self) -> report_type_enum:
@@ -111,7 +152,15 @@ class settings_model(abstract_model):
         new_format = settings_manager.convert_report_type(value)
         if self.__response_format != new_format:
             self.__response_format = new_format
-            observer.create(event_type.change_settings(), {"field": "response_format", "value": new_format.name})
+            observer.create(
+                event_type.change_settings(),
+                log_entry_dto(
+                    event_type=event_type.change_settings(),
+                    action="change_setting",
+                    entity_type="settings_model",
+                    details={"field": "response_format", "value": new_format.name},
+                ),
+            )
 
     @staticmethod
     def from_dto(dto, resolver=None):
