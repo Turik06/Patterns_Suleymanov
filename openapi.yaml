@@ -127,7 +127,10 @@ paths:
 
     delete:
       summary: Удалить сущность (DELETE)
-      description: Удалить сущность по коду
+      description: >-
+        При удалении ингредиента наблюдатель убирает его из всех рецептов.
+        Если номенклатура используется в складской операции или как выходное блюдо,
+        сервер возвращает 409 и сохраняет составы.
       operationId: main.delete_domain_entity
       parameters:
         - name: entity_type
