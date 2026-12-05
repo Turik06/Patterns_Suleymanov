@@ -6,9 +6,11 @@ repo_root = Path(__file__).resolve().parent.parent
 if str(repo_root) not in sys.path:
     sys.path.insert(0, str(repo_root))
 
-from main import app
+from main import app, logger
 from Src.Logics.storage_manager import storage_manager
 from Src.Logics.settings_manager import settings_manager
+from Src.Models.recipe_row_model import recipe_row_model
+from Src.Models.transaction_model import transaction_model
 
 
 class TestApiCrud:
@@ -134,13 +136,48 @@ class TestApiCrud:
         assert "связана с другими" in res.get_json()["error"]
         assert len(res.get_json()["referrers"]) > 0
 
-    def test_delete_linked_nomenclature_fail(self):
-        """Запрет удаления связанной номенклатуры"""
+    def test_delete_ingredient_cleans_all_recipes(self):
+        """Удаление ингредиента из всех рецептов"""
         nom = self.storage.get_nomenclature("Мука пшеничная")
+        dough = self.storage.get_recipe("Тесто для блинов")
+        pancakes = self.storage.get_recipe("Блины классические")
+        original_row = next(row for row in dough.rows if row.nomenclature == nom)
+        dough_rows = [row for row in dough.rows if row is not original_row]
+        pancakes_rows = list(pancakes.rows)
+        dough.add_row(recipe_row_model.create_ingredient(nom, brutto=5))
+        pancakes.add_row(recipe_row_model.create_ingredient(nom, brutto=10))
+        log_offset = len(logger.records)
+
         res = self.client.delete(f"/api/entity/nomenclature_model/{nom.unique_code}")
+
+        assert res.status_code == 200
+        assert dough.rows == dough_rows
+        assert pancakes.rows == pancakes_rows
+        assert nom.unique_code not in self.storage.nomenclatures
+        assert nom.unique_code not in self.storage.repository.data
+        assert original_row.unique_code not in self.storage.repository.data
+        assert {
+            entry.unique_code: entry.details["removed_rows"]
+            for entry in logger.records[log_offset:]
+            if entry.action == "remove_recipe_ingredient"
+            and entry.details["nomenclature_code"] == nom.unique_code
+        } == {dough.unique_code: 2, pancakes.unique_code: 1}
+
+    @pytest.mark.parametrize("name", ["Тесто для блинов", "Мука пшеничная"])
+    def test_delete_protected_nomenclature_fail(self, name):
+        """Запрет удаления блюда и ингредиента в транзакции"""
+        nom = self.storage.get_nomenclature(name)
+        if name == "Мука пшеничная":
+            self.storage.add_transaction(transaction_model(nomenclature=nom, value=1))
+        recipes = {recipe.unique_code: list(recipe.rows) for recipe in self.storage.recipes.values()}
+
+        res = self.client.delete(f"/api/entity/nomenclature_model/{nom.unique_code}")
+
         assert res.status_code == 409
         assert "связана с другими" in res.get_json()["error"]
         assert len(res.get_json()["referrers"]) > 0
+        assert nom.unique_code in self.storage.nomenclatures
+        assert {recipe.unique_code: recipe.rows for recipe in self.storage.recipes.values()} == recipes
 
     def test_delete_missing_entity_fail(self):
         """Ошибка 404 при удалении несуществующей сущности"""

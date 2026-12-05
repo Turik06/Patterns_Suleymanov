@@ -179,6 +179,20 @@ class recipe_model(name_id):
         self.__rows = [row for row in self.__rows if row.id != target_id]
         return len(self.__rows) < initial_len
 
+    def remove_nomenclature(self, unique_code: str) -> list[recipe_row_model]:
+        """Удалить строки с указанной номенклатурой"""
+        validator.validate(unique_code, str)
+        kept_rows = []
+        removed_rows = []
+        for row in self.__rows:
+            if row.nomenclature is not None and row.nomenclature.unique_code == unique_code:
+                removed_rows.append(row)
+            else:
+                kept_rows.append(row)
+        if removed_rows:
+            self.__rows = kept_rows
+        return removed_rows
+
     def clear_rows(self) -> None:
         """Очистить все строки рецепта."""
         self.__rows.clear()

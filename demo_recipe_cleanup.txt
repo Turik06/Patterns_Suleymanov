@@ -1,0 +1,46 @@
+Рецепты до удаления
+{
+  "name": "Тесто для блинов",
+  "items": [
+    "3d78a937-b7e6-4034-a6bd-ad38518a7657",
+    "81bdbd7a-6cb8-4135-b566-a736bb1a8733",
+    "26b9ec99-2006-4054-9557-f592b5af4cdd",
+    "33a408cc-ed98-479d-bb59-ae9de675d8ca",
+    "b0fadb68-6f2c-4d4e-b451-5f1070c94337"
+  ]
+}
+{
+  "name": "Блины классические",
+  "items": [
+    "bed4b043-c0fe-450c-aa3a-554190b1aac4",
+    "a19f11ae-611a-404a-be6a-a24259c49455"
+  ]
+}
+
+Удаляем муку
+{"deleted":"387484f4-976f-4589-8ed2-1a92e316cc14","result":"success"}
+
+
+Рецепты после удаления
+{
+  "name": "Тесто для блинов",
+  "items": [
+    "81bdbd7a-6cb8-4135-b566-a736bb1a8733",
+    "26b9ec99-2006-4054-9557-f592b5af4cdd",
+    "33a408cc-ed98-479d-bb59-ae9de675d8ca",
+    "b0fadb68-6f2c-4d4e-b451-5f1070c94337"
+  ]
+}
+{
+  "name": "Блины классические",
+  "items": [
+    "bed4b043-c0fe-450c-aa3a-554190b1aac4",
+    "a19f11ae-611a-404a-be6a-a24259c49455"
+  ]
+}
+
+Мука удалена из рецептов.
+
+Журнал приложения
+[2026-12-05 13:18:47] | [crud_operation] CRUD операция | action: remove_recipe_ingredient, entity: recipe_model, id: 70093bc1-34ce-4aaa-b1e6-0867a65f6a79, nomenclature_code: 387484f4-976f-4589-8ed2-1a92e316cc14, removed_rows: 1
+[2026-12-05 13:18:47] | [crud_operation] CRUD операция | action: delete, entity: nomenclature_model, id: 387484f4-976f-4589-8ed2-1a92e316cc14

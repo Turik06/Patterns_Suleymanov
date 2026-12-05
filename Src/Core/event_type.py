@@ -12,6 +12,11 @@ class event_type:
         return "load_settings"
 
     @staticmethod
+    def nomenclature_deleted() -> str:
+        """Удалена номенклатура"""
+        return "nomenclature_deleted"
+
+    @staticmethod
     def crud_operation() -> str:
         """CRUD операция"""
         return "crud_operation"

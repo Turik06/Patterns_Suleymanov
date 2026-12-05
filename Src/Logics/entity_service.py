@@ -8,6 +8,8 @@ from Src.Logics.mapping_factory import mapping_factory
 from Src.Core.event_type import event_type
 from Src.Dtos.log_entry_dto import log_entry_dto
 from Src.Logics.observer import observer
+from Src.Logics.recipe_postprocessor import recipe_postprocessor
+from Src.Dtos.nomenclature_dto import nomenclature_dto
 
 
 class entity_service:
@@ -17,6 +19,7 @@ class entity_service:
         """Инициализация сервиса"""
         validator.validate(storage, storage_manager)
         self.__storage = storage
+        observer.add(recipe_postprocessor(storage))
 
     @property
     def storage(self) -> storage_manager:
@@ -35,6 +38,7 @@ class entity_service:
             self.__storage.nomenclatures,
             self.__storage.recipes,
             self.__storage.storages,
+            self.__storage.transactions,
         ]
 
     def find_referrers(self, unique_code: str) -> list:
@@ -208,7 +212,18 @@ class entity_service:
             raise LookupError(f"Сущность '{unique_code}' не найдена")
 
         repo = getattr(self.__storage, "repository", None)
-        if repo is not None and hasattr(repo, "can_delete"):
+        if isinstance(entity, nomenclature_model):
+            referrers = [
+                item for item in self.find_referrers(unique_code)
+                if not isinstance(item, recipe_model)
+                or getattr(item.dish, "unique_code", None) == unique_code
+            ]
+            if referrers:
+                raise PermissionError(
+                    f"Нельзя удалить сущность '{unique_code}', так как она связана с другими",
+                    [item.name for item in referrers],
+                )
+        elif repo is not None and hasattr(repo, "can_delete"):
             if not repo.can_delete(entity):
                 referrers = self.find_referrers(unique_code)
                 ref_names = [getattr(r, "name", str(r)) for r in referrers]
@@ -219,6 +234,10 @@ class entity_service:
             raise PermissionError(f"Нельзя удалить сущность '{unique_code}', так как она связана с другими", ref_names)
 
         self.__storage.delete_entity(entity_type, unique_code)
+        if isinstance(entity, nomenclature_model):
+            deleted = nomenclature_dto()
+            deleted.unique_code = unique_code
+            observer.create(event_type.nomenclature_deleted(), deleted)
         observer.create(
             event_type.crud_operation(),
             log_entry_dto(

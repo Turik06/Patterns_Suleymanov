@@ -491,6 +491,13 @@ class storage_manager(abstract_manager):
         """Репозиторий данных"""
         return self.__repository
 
+    def rebuild_repository(self) -> None:
+        """Пересчитать ссылки в репозитории"""
+        repository = storage_repository()
+        for items in self.data.values():
+            repository.registry_range(items)
+        self.__repository = repository
+
     def find_referrers(self, unique_code: str) -> list:
         """Поиск ссылающихся объектов"""
         from Src.Logics.entity_service import entity_service
