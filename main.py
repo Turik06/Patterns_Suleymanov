@@ -15,6 +15,7 @@ from Src.Core.event_type import event_type
 from Src.Logics.observer import observer
 from Src.Dtos.log_entry_dto import log_entry_dto
 from Src.Logics.logger_service import logger_service
+from Src.Logics.recipe_postprocessor import recipe_postprocessor
 
 api = connexion.FlaskApp(__name__, specification_dir="./")
 app = api.app
@@ -56,6 +57,7 @@ except Exception:
 
 storage = storage_manager()
 storage.first_start()
+observer.add(recipe_postprocessor(storage))
 service = entity_service(storage)
 factory = report_factory(settings=settings.settings)
 

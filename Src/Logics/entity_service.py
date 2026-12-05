@@ -35,6 +35,7 @@ class entity_service:
             self.__storage.nomenclatures,
             self.__storage.recipes,
             self.__storage.storages,
+            self.__storage.transactions,
         ]
 
     def find_referrers(self, unique_code: str) -> list:
@@ -208,7 +209,18 @@ class entity_service:
             raise LookupError(f"Сущность '{unique_code}' не найдена")
 
         repo = getattr(self.__storage, "repository", None)
-        if repo is not None and hasattr(repo, "can_delete"):
+        if isinstance(entity, nomenclature_model):
+            referrers = [
+                item for item in self.find_referrers(unique_code)
+                if not isinstance(item, recipe_model)
+                or getattr(item.dish, "unique_code", None) == unique_code
+            ]
+            if referrers:
+                raise PermissionError(
+                    f"Нельзя удалить сущность '{unique_code}', так как она связана с другими",
+                    [item.name for item in referrers],
+                )
+        elif repo is not None and hasattr(repo, "can_delete"):
             if not repo.can_delete(entity):
                 referrers = self.find_referrers(unique_code)
                 ref_names = [getattr(r, "name", str(r)) for r in referrers]
