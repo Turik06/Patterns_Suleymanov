@@ -1,6 +1,8 @@
 import pytest
 from Src.Logics.storage_manager import storage_manager
 from Src.Logics.entity_service import entity_service
+from Src.Logics.observer import observer
+from Src.Logics.recipe_postprocessor import recipe_postprocessor
 from Src.Models.range_model import range_model
 from Src.Models.storage_model import storage_model
 
@@ -14,6 +16,22 @@ class TestEntityService:
         self.storage = storage_manager()
         self.storage.first_start()
         self.service = entity_service(self.storage)
+
+    def test_delete_ingredient_without_main(self, monkeypatch):
+        """Удаление ингредиента напрямую через сервис"""
+        monkeypatch.setattr(observer, "handlers", [])
+        service = entity_service(self.storage)
+        entity_service(self.storage)
+        ingredient = self.storage.get_nomenclature("Мука пшеничная")
+        recipe = self.storage.get_recipe("Тесто для блинов")
+        expected = [row for row in recipe.rows if row.nomenclature != ingredient]
+        assert len(expected) < len(recipe.rows)
+
+        service.delete_entity("nomenclature_model", ingredient.unique_code)
+
+        assert ingredient.unique_code not in self.storage.nomenclatures
+        assert recipe.rows == expected
+        assert observer.handlers.count(recipe_postprocessor(self.storage)) == 1
 
     def test_get_entity_success(self):
         """Успешное получение сущности по коду"""

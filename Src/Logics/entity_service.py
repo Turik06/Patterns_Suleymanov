@@ -8,6 +8,8 @@ from Src.Logics.mapping_factory import mapping_factory
 from Src.Core.event_type import event_type
 from Src.Dtos.log_entry_dto import log_entry_dto
 from Src.Logics.observer import observer
+from Src.Logics.recipe_postprocessor import recipe_postprocessor
+from Src.Dtos.nomenclature_dto import nomenclature_dto
 
 
 class entity_service:
@@ -17,6 +19,7 @@ class entity_service:
         """Инициализация сервиса"""
         validator.validate(storage, storage_manager)
         self.__storage = storage
+        observer.add(recipe_postprocessor(storage))
 
     @property
     def storage(self) -> storage_manager:
@@ -231,6 +234,10 @@ class entity_service:
             raise PermissionError(f"Нельзя удалить сущность '{unique_code}', так как она связана с другими", ref_names)
 
         self.__storage.delete_entity(entity_type, unique_code)
+        if isinstance(entity, nomenclature_model):
+            deleted = nomenclature_dto()
+            deleted.unique_code = unique_code
+            observer.create(event_type.nomenclature_deleted(), deleted)
         observer.create(
             event_type.crud_operation(),
             log_entry_dto(
