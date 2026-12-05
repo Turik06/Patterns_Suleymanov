@@ -1,0 +1,2 @@
+[2026-12-03 19:02:24] | [crud_operation] CRUD операция | action: delete, entity: nomenclature_model, id: e808897a-3d81-4cca-9390-1ff64d85f6d4
+[2026-12-03 19:02:24] | [crud_operation] CRUD операция | action: remove_recipe_ingredient, entity: recipe_model, id: 89213ce7-438c-427d-88fc-035f0c54220c, nomenclature_code: e808897a-3d81-4cca-9390-1ff64d85f6d4, removed_rows: 1
